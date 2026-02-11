@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "IP Threat Monitor",
+  "version": "1.0",
+  "description": "Real-time IP threat detection and classification",
+  "permissions": [
+    "activeTab",
+    "storage",
+    "tabs"
+  ],
+  "host_permissions": [
+    "http://localhost:5000/*",
+    "<all_urls>"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": "icon.png"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "icons": {
+    "128": "icon.png"
+  }
+}

@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Threat Monitor</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            width: 450px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f0f2f5;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+        
+        .status-container {
+            padding: 30px 20px;
+            background: white;
+            margin: 10px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        
+        .current-ip {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 20px;
+            font-family: 'Courier New', monospace;
+            word-break: break-all;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 20px 40px;
+            border-radius: 12px;
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            animation: pulse 2s infinite;
+            letter-spacing: 2px;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+        
+        .status-badge.malicious {
+            background: linear-gradient(135deg, #D32F2F 0%, #B71C1C 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(211, 47, 47, 0.4);
+        }
+        
+        .status-badge.benign {
+            background: linear-gradient(135deg, #4CAF50 0%, #388E3C 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.4);
+        }
+        
+        .status-badge.analyzing {
+            background: linear-gradient(135deg, #FF9800 0%, #F57C00 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 152, 0, 0.4);
+        }
+        
+        .status-icon {
+            font-size: 64px;
+            margin-bottom: 15px;
+            animation: fadeIn 0.5s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.5); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        
+        .threat-details {
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-size: 13px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+        
+        .detail-label {
+            font-weight: 600;
+            color: #666;
+        }
+        
+        .detail-value {
+            color: #333;
+            font-family: 'Courier New', monospace;
+            font-weight: 600;
+        }
+        
+        .history {
+            background: white;
+            margin: 10px;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .history h2 {
+            font-size: 14px;
+            color: #333;
+            margin-bottom: 12px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 8px;
+        }
+        
+        .history-item {
+            padding: 12px;
+            margin-bottom: 8px;
+            border-radius: 6px;
+            font-size: 12px;
+            border-left: 4px solid;
+            background: #f9f9f9;
+            transition: transform 0.2s;
+        }
+        
+        .history-item:hover {
+            transform: translateX(5px);
+        }
+        
+        .history-item.malicious {
+            border-left-color: #D32F2F;
+            background: #ffebee;
+        }
+        
+        .history-item.benign {
+            border-left-color: #4CAF50;
+            background: #f1f8e9;
+        }
+        
+        .history-ip {
+            font-family: 'Courier New', monospace;
+            font-weight: 600;
+            display: block;
+            margin-bottom: 6px;
+            font-size: 13px;
+        }
+        
+        .history-status {
+            font-weight: 700;
+            font-size: 12px;
+        }
+        
+        .history-time {
+            font-size: 10px;
+            opacity: 0.7;
+        }
+        
+        .button {
+            padding: 12px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.2s;
+            margin-top: 15px;
+        }
+        
+        .button:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        
+        .empty-history {
+            text-align: center;
+            padding: 30px;
+            color: #999;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🛡️ Threat Monitor</h1>
+        <p style="font-size: 12px; opacity: 0.9;">Binary IP Classification</p>
+    </div>
+    
+    <div class="status-container">
+        <div class="current-ip">
+            <strong>Current IP/Domain:</strong><br>
+            <span id="currentIP">Loading...</span>
+        </div>
+        
+        <div class="status-icon" id="statusIcon">⏳</div>
+        
+        <div class="status-badge analyzing" id="statusBadge">
+            ANALYZING...
+        </div>
+        
+        <div class="threat-details" id="threatDetails">
+            <div class="detail-row">
+                <span class="detail-label">Classification</span>
+                <span class="detail-value" id="detailStatus">Analyzing...</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">VPN Detected</span>
+                <span class="detail-value" id="detailVPN">--</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Anomaly</span>
+                <span class="detail-value" id="detailAnomaly">--</span>
+            </div>
+        </div>
+        
+        <button class="button" onclick="clearHistory()">Clear History</button>
+    </div>
+    
+    <div class="history">
+        <h2>📋 Recent Activity</h2>
+        <div id="historyList">
+            <div class="empty-history">No activity yet</div>
+        </div>
+    </div>
+    
+    <script src="popup.js"></script>
+</body>
+</html>
